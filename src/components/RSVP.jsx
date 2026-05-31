@@ -271,9 +271,9 @@ function RSVP() {
       </style>
 
       <section id="rsvp" className="rsvp-section">
-        <div className="rsvp-heading">
-          Απαντήστε για την παρουσία σας...
-        </div>
+      <div id="rsvp-view-target" className="rsvp-heading">
+        Απαντήστε για την παρουσία σας...
+      </div>
 
         <div className="rsvp-arrow">↷</div>
 
@@ -284,6 +284,7 @@ function RSVP() {
         />
 
         <form
+          id="rsvp-card-target"
           className="rsvp-card"
           action={GOOGLE_FORM_ACTION}
           method="POST"

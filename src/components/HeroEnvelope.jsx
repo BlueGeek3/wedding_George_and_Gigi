@@ -290,6 +290,7 @@ function HeroEnvelope({ onFinished }) {
       </style>
 
       <section
+        id="invitation-visual-target"
         className="envelope-intro"
         style={{
           position: introComplete ? "relative" : "fixed",
@@ -335,6 +336,7 @@ function HeroEnvelope({ onFinished }) {
 
           {/* INVITATION CARD */}
           <img
+            id="invitation-card-navigation-target"
             src="/invitation-card.png"
             alt="Invitation card"
             className={`invitation-card ${
@@ -356,6 +358,7 @@ function HeroEnvelope({ onFinished }) {
 
           {/* NOTE CARD */}
           <img
+            id="note-card-navigation-target"
             src="/note.png"
             alt="Wedding note"
             className={`note-card ${pullNote ? "note-card-pulled" : ""}`}
