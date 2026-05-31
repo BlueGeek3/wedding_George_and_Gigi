@@ -14,7 +14,10 @@ function RSVP() {
     guests: "",
   });
 
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState(
+    localStorage.getItem("weddingRsvpSubmitted") === "true"
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleChange = (e) => {
@@ -26,27 +29,46 @@ function RSVP() {
     }));
 
     setErrorMessage("");
-    setSubmitted(false);
   };
 
   const handleSubmit = (e) => {
+    if (submitted || isSubmitting) {
+      e.preventDefault();
+      setErrorMessage("Η απάντησή σας έχει ήδη καταχωρηθεί.");
+      return;
+    }
+  
     const trimmedName = formData.name.trim();
     const trimmedGuests = formData.guests.toString().trim();
-
+  
     if (!trimmedName) {
       e.preventDefault();
       setErrorMessage("Παρακαλώ συμπληρώστε το όνομά σας.");
       return;
     }
-
+  
     if (formData.coming === "yes" && !trimmedGuests) {
       e.preventDefault();
       setErrorMessage("Παρακαλώ συμπληρώστε τον αριθμό ατόμων.");
       return;
     }
-
+  
     setErrorMessage("");
-    setSubmitted(true);
+    setIsSubmitting(true);
+  
+    localStorage.setItem("weddingRsvpSubmitted", "true");
+  
+    setTimeout(() => {
+      setSubmitted(true);
+      setIsSubmitting(false);
+    }, 900);
+  };
+
+  const handleAnswerAgain = () => {
+    localStorage.removeItem("weddingRsvpSubmitted");
+    setSubmitted(false);
+    setIsSubmitting(false);
+    setErrorMessage("");
   };
 
   return (
@@ -192,7 +214,17 @@ function RSVP() {
             background: #efb1bd;
             transform: translateY(-1px);
           }
-
+          
+          .rsvp-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+          }
+          
+          .rsvp-button:disabled:hover {
+            background: #f5c5ce;
+            transform: none;
+          }
           .rsvp-error {
             margin: -6px 0 14px;
             color: #9f1f35;
@@ -209,6 +241,26 @@ function RSVP() {
             font-size: 14px;
             font-weight: 700;
             text-align: center;
+          }
+
+          .rsvp-answer-again-button {
+            width: 100%;
+            min-height: 42px;
+            border: 1.5px solid #f5c5ce;
+            border-radius: 14px;
+            background: #fff;
+            color: #111;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: clamp(14px, 1.7vw, 18px);
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: 0.2s ease;
+          }
+          
+          .rsvp-answer-again-button:hover {
+            background: #fff0f3;
+            transform: translateY(-1px);
           }
 
           .rsvp-note {
@@ -333,7 +385,6 @@ function RSVP() {
                   coming: "yes",
                 }));
                 setErrorMessage("");
-                setSubmitted(false);
               }}
             >
               Absolutely, wouldn&apos;t miss it!
@@ -351,7 +402,6 @@ function RSVP() {
                   guests: "",
                 }));
                 setErrorMessage("");
-                setSubmitted(false);
               }}
             >
               Can&apos;t make it this time.
@@ -383,14 +433,32 @@ function RSVP() {
 
           {errorMessage && <div className="rsvp-error">{errorMessage}</div>}
 
-          <button className="rsvp-button" type="submit">
-            RSVP now
+          <button
+            className="rsvp-button"
+            type="submit"
+            disabled={submitted || isSubmitting}
+          >
+            {submitted
+              ? "Η απάντηση καταχωρήθηκε"
+              : isSubmitting
+              ? "Αποστολή..."
+              : "RSVP now"}
           </button>
 
           {submitted && (
-            <div className="rsvp-success">
-              Η απάντησή σας καταχωρήθηκε. Ευχαριστούμε!
-            </div>
+            <>
+              <div className="rsvp-success">
+                Η απάντησή σας καταχωρήθηκε. Ευχαριστούμε!
+              </div>
+
+              <button
+                type="button"
+                className="rsvp-answer-again-button"
+                onClick={handleAnswerAgain}
+              >
+                Αλλαγή απάντησης
+              </button>
+            </>
           )}
 
           <p className="rsvp-note">
